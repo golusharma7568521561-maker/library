@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Shree Shyam Digital Library</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body, html { height: 100%; width: 100%; overflow-x: hidden; background: #f0f2f5; color: #1e293b; }
+
+        /* Grid Horizontal Video Background */
+        #bg-video {
+            position: fixed; right: 0; bottom: 0; min-width: 100%; min-height: 100%;
+            width: auto; height: auto; z-index: -1; object-fit: cover; filter: brightness(0.9);
+            pointer-events: none;
+        }
+
+        /* RESPONSIVE LIGHT GLASS NAVIGATION */
+        header {
+            background: rgba(255, 255, 255, 0.45); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            display: flex; flex-direction: row; justify-content: space-between; align-items: center; 
+            padding: 12px 20px; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        header .logo { font-size: 20px; font-weight: 800; color: #4f46e5; }
+
+        nav { display: flex; gap: 8px; flex-wrap: wrap; }
+        nav button {
+            background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(255,255,255,0.8); color: #475569; 
+            font-size: 12px; font-weight: 700; cursor: pointer; padding: 8px 14px; border-radius: 20px;
+            transition: all 0.3s ease; white-space: nowrap;
+        }
+
+        nav button:hover, nav button.active {
+            color: white; background: #4f46e5; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .page-section { display: none; padding: 20px 12px; animation: fadeIn 0.4s ease-out forwards; max-width: 1200px; margin: 0 auto; text-align: center; }
+        .page-section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.05); padding: 20px; display: inline-block; width: 100%; text-align: left;
+        }
+
+        /* PREMIUM HOME DECORATION GRID */
+        .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-top: 15px; }
+        .home-card { background: rgba(255, 255, 255, 0.75); border: 1px solid rgba(255,255,255,0.9); padding: 18px; border-radius: 16px; text-align: left; box-shadow: 0 8px 16px rgba(0,0,0,0.02); }
+        .badge-container { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .facility-badge { background: rgba(79, 70, 229, 0.1); color: #4f46e5; padding: 6px 12px; border-radius: 30px; font-size: 12px; font-weight: 700; border: 1px solid rgba(79, 70, 229, 0.15); }
+
+        .login-box-wrapper { position: relative; max-width: 400px; margin: 30px auto 0 auto; width: 100%; }
+        .aesthetic-lamp { width: 40px; height: 60px; background: linear-gradient(to bottom, #94a3b8, #64748b); margin: 0 auto -10px auto; border-radius: 50% 50% 8px 8px; position: relative; z-index: 2; }
+        .lamp-glow { position: absolute; bottom: -30px; left: -60px; width: 160px; height: 160px; background: radial-gradient(circle, rgba(234, 179, 8, 0.45) 0%, rgba(255, 255, 255, 0) 65%); border-radius: 50%; pointer-events: none; }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #334155; font-weight: 700; font-size: 13px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 11px 14px; background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(0, 0, 0, 0.12); border-radius: 10px; color: #1e293b; font-size: 14px; font-weight: 600; }
+
+        .btn-colorful-3d { width: 100%; background: #4f46e5; color: white; padding: 12px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0px #3730a3, 0 6px 15px rgba(79, 70, 229, 0.2); transition: all 0.1s ease; }
+        .btn-colorful-3d:active { transform: translateY(4px); box-shadow: 0 0px 0px #3730a3; }
+
+        .grid-container { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(55px, 1fr)); 
+            gap: 10px; margin: 15px 0; padding: 12px; 
+            background: rgba(255,255,255,0.4); border-radius: 16px; 
+        }
+        .seat { aspect-ratio: 1; background: rgba(255, 255, 255, 0.95); border: 1px solid #cbd5e1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; cursor: pointer; font-size: 13px; color: #475569; }
+        .seat.selected { background: #10b981; color: white; border-color: #10b981; }
+        .seat.occupied { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; border-color: #cbd5e1; }
+
+        .subjects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px; margin-top: 15px; }
+        .subject-card { background: rgba(255,255,255,0.8); padding: 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.9); text-align: left; }
+        
+        .notes-overlay-viewer { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(8px); z-index: 1000; padding: 15px; }
+        .viewer-card { max-width: 700px; width: 100%; height: 85%; margin: 5% auto 0 auto; background: white; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; }
+        .viewer-body { flex: 1; overflow-y: auto; margin-top: 10px; line-height: 1.6; }
+
+        @media (max-width: 600px) {
+            header { flex-direction: column; gap: 10px; text-align: center; }
+            nav { justify-content: center; width: 100%; }
+            nav button { padding: 6px 10px; font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+
+    <video autoplay loop muted playsinline id="bg-video">
+        <source src="Grid horizontal.mp4" type="video/mp4">
+    </video>
+
+    <header>
+        <div class="logo">📚 Shree Shyam Library</div>
+        <nav id="main-nav" style="display: none;">
+            <button id="tab-welcome" class="active" onclick="switchPage('welcome')">Home</button>
+            <button id="tab-seat" onclick="switchPage('seat')">Select Seat</button>
+            <button id="tab-register" onclick="switchPage('register')">Registration</button>
+            <button id="tab-study" onclick="switchPage('study')">Study Hub</button>
+            <button onclick="logout()">Logout</button>
+        </nav>
+    </header>
+
+    <section id="page-login" class="page-section active">
+        <div class="login-box-wrapper">
+            <div class="aesthetic-lamp"><div class="lamp-glow"></div></div>
+            <div class="glass-card">
+                <h2 style="text-align: center; margin-bottom: 12px; color:#4f46e5;">Student Login</h2>
+                <div class="form-group">
+                    <label>Mobile Number</label>
+                    <input type="tel" id="loginMobile" maxlength="10" placeholder="Enter 10 digit number">
+                </div>
+                <div class="form-group" id="otp-container" style="display: none;">
+                    <label>Enter Admin OTP</label>
+                    <input type="password" id="otpInput" maxlength="4" placeholder="••••">
+                </div>
+                <button id="loginBtn" class="btn-colorful-3d" onclick="requestOTPSecret()">Send OTP</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-welcome" class="page-section">
+        <div class="glass-card">
+            <h1 style="font-size: 28px; margin-bottom: 5px; color:#4f46e5; font-weight: 800;">Welcome to Shree Shyam Digital Library Portal</h1>
+            <p style="font-size: 14px; font-weight: 600; color:#475569; margin-bottom: 20px;">A premium digital atmosphere designed exclusively for core tracking and higher education aspirations.</p>
+            
+            <div class="home-grid">
+                <div class="home-card">
+                    <h3 style="color:#4f46e5; margin-bottom: 6px;">⏰ Library Timings</h3>
+                    <p style="font-size: 13px; color:#334155; line-height: 1.5;">
+                        • <strong>Morning Shift:</strong> 06:00 AM - 12:00 PM<br>
+                        • <strong>Afternoon Shift:</strong> 12:00 PM - 06:00 PM<br>
+                        • <strong>Night Full Shift:</strong> 06:00 PM - 06:00 AM
+                    </p>
+                </div>
+                <div class="home-card">
+                    <h3 style="color:#4f46e5; margin-bottom: 6px;">📜 Disciplinary Rules</h3>
+                    <p style="font-size: 13px; color:#334155; line-height: 1.5;">
+                        • Maintain absolute pin-drop silence.<br>
+                        • Group discussion inside the hall is strictly prohibited.<br>
+                        • Keep your locked desk clean and systematic.
+                    </p>
+                </div>
+                <div class="home-card">
+                    <h3 style="color:#4f46e5; margin-bottom: 6px;">⚡ Premium Facilities</h3>
+                    <p style="font-size: 13px; color:#475569; margin-bottom: 8px;">Fully loaded infrastructure for non-stop learning focus:</p>
+                    <div class="badge-container">
+                        <div class="facility-badge">🚀 High-Speed 5G Wi-Fi</div>
+                        <div class="facility-badge">🤫 Silent Zone</div>
+                        <div class="facility-badge">🔋 Power Backup</div>
+                        <div class="facility-badge">🪑 Comfort Chairs</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-seat" class="page-section">
+        <div class="glass-card">
+            <h2 style="color: #4f46e5; margin-bottom: 10px;" id="seatTitleText">Choose Your Study Seat Desk</h2>
+            <div class="grid-container" id="seatMatrixContainer"></div>
+            <button id="lockSeatActionBtn" class="btn-colorful-3d" style="max-width: 250px;" onclick="confirmSeatSelection()">Lock Selected Desk</button>
+        </div>
+    </section>
+
+    <section id="page-register" class="page-section">
+        <div class="glass-card" style="max-width: 500px; margin: 0 auto;">
+            <h2 style="color: #4f46e5; margin-bottom: 12px; text-align:center;">Fill Profile Details</h2>
+            <form id="regForm" onsubmit="saveUserRegistration(event)">
+                <div class="form-group"><label>Student Full Name</label><input type="text" id="fullName" required></div>
+                <div class="form-group"><label>Father's Name</label><input type="text" id="fatherName" required></div>
+                <div class="form-group"><label>Address Location</label><textarea id="address" rows="2" required></textarea></div>
+                <button type="submit" class="btn-colorful-3d" style="margin-top: 5px;">Lock Profile Permanent</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="page-study" class="page-section">
+        <div class="glass-card">
+            <h2 style="color: #4f46e5; margin-bottom: 10px;">Complete Syllabus Notes Portal</h2>
+            <div class="subjects-grid" id="userPanelPdfContainer"></div>
+        </div>
+    </section>
+
+    <div class="notes-overlay-viewer" id="websiteNotesViewer">
+        <div class="viewer-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
+                <h3 id="viewerTitle" style="color:#4f46e5;">Document View</h3>
+                <button style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;" onclick="closeNotesViewer()">Close</button>
+            </div>
+            <div class="viewer-body" id="viewerContentArea"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentTargetMobile = "";
+        let activeSelectedSeat = null;
+        let isUserAlreadyLocked = false;
+        let otpStageStatus = "GENERATE"; // Tracks state to prevent dynamic loop bugs
+
+        function initGlobalLibraryStorage() {
+            if(!localStorage.getItem('shreeShyamLibraryDB')) localStorage.setItem('shreeShyamLibraryDB', JSON.stringify([]));
+            if(!localStorage.getItem('adminPdfDB')) localStorage.setItem('adminPdfDB', JSON.stringify([]));
+            if(!localStorage.getItem('adminTotalSeatsConfig')) localStorage.setItem('adminTotalSeatsConfig', "30");
+            if(!localStorage.getItem('adminManualSeatStatus')) localStorage.setItem('adminManualSeatStatus', JSON.stringify({}));
+        }
+
+        function switchPage(pageName) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`page-${pageName}`).classList.add('active');
+            const targetTab = document.getElementById(`tab-${pageName}`);
+            if(targetTab) targetTab.classList.add('active');
+            
+            if(pageName === 'seat') buildSeatGridStructure();
+            if(pageName === 'study') syncUserPortalNotes();
+        }
+
+        function requestOTPSecret() {
+            const num = document.getElementById('loginMobile').value.trim();
+            if(num.length !== 10) { alert("Enter valid 10-digit number."); return; }
+
+            let liveOtpStructure = localStorage.getItem('liveAdminOtpSystem') ? JSON.parse(localStorage.getItem('liveAdminOtpSystem')) : {};
+            
+            // FIX: If stage is GENERATE, always send a brand new fresh OTP code instantly on retry or re-login
+            if(otpStageStatus === "GENERATE") {
+                const generatedToken = Math.floor(1000 + Math.random() * 9000).toString();
+                liveOtpStructure[num] = generatedToken;
+                localStorage.setItem('liveAdminOtpSystem', JSON.stringify(liveOtpStructure));
+                currentTargetMobile = num;
+
+                document.getElementById('otp-container').style.display = 'block';
+                document.getElementById('loginBtn').innerText = "Verify OTP";
+                otpStageStatus = "VERIFY";
+                alert("Login Requested! Fresh secure OTP sent to Admin Dashboard.");
+            } 
+            // If stage is VERIFY, it will securely validate the generated OTP code
+            else if(otpStageStatus === "VERIFY") {
+                const userInp = document.getElementById('otpInput').value.trim();
+                if(userInp === liveOtpStructure[num]) {
+                    document.getElementById('page-login').classList.remove('active');
+                    document.getElementById('main-nav').style.display = 'flex';
+                    
+                    let db = JSON.parse(localStorage.getItem('shreeShyamLibraryDB')) || [];
+                    let matchedProfile = db.find(u => u.phone === num);
+
+                    if(matchedProfile) {
+                        isUserAlreadyLocked = true;
+                        activeSelectedSeat = matchedProfile.selectedSeat;
+                        document.getElementById('fullName').value = matchedProfile.name;
+                        document.getElementById('fatherName').value = matchedProfile.father;
+                        document.getElementById('address').value = matchedProfile.address;
+                        switchPage('welcome');
+                    } else {
+                        isUserAlreadyLocked = false;
+                        switchPage('seat');
+                    }
+                } else {
+                    alert("Incorrect OTP code. Try again.");
+                }
+            }
+        }
+
+        function buildSeatGridStructure() {
+            const container = document.getElementById('seatMatrixContainer');
+            container.innerHTML = "";
+            
+            let totalConfigurableSeats = parseInt(localStorage.getItem('adminTotalSeatsConfig')) || 30;
+            let db = JSON.parse(localStorage.getItem('shreeShyamLibraryDB')) || [];
+            let manualStatus = JSON.parse(localStorage.getItem('adminManualSeatStatus')) || {};
+            let studentSeats = db.map(student => student.selectedSeat);
+
+            if(isUserAlreadyLocked) {
+                document.getElementById('seatTitleText').innerText = `Your Locked Desk Area: ${activeSelectedSeat}`;
+                document.getElementById('lockSeatActionBtn').style.display = "none";
+            } else {
+                document.getElementById('seatTitleText').innerText = "Choose Your Study Seat Desk";
+                document.getElementById('lockSeatActionBtn').style.display = "inline-block";
+            }
+
+            for(let i = 1; i <= totalConfigurableSeats; i++) {
+                let currentSeatName = "S" + i;
+                let isOccupied = studentSeats.includes(currentSeatName) || (manualStatus[currentSeatName] === 'occupied');
+                
+                let seatElement = document.createElement('div');
+                seatElement.className = 'seat';
+                
+                if(isUserAlreadyLocked && currentSeatName === activeSelectedSeat) {
+                    seatElement.className = 'seat selected';
+                } else if(isOccupied) {
+                    seatElement.className = 'seat occupied';
+                }
+                
+                seatElement.innerText = currentSeatName;
+
+                seatElement.onclick = function() {
+                    if(isUserAlreadyLocked || isOccupied) return;
+                    document.querySelectorAll('.seat').forEach(s => s.classList.remove('selected'));
+                    seatElement.classList.add('selected');
+                    activeSelectedSeat = currentSeatName;
+                };
+                container.appendChild(seatElement);
+            }
+        }
+
+        function confirmSeatSelection() {
+            if(!activeSelectedSeat) { alert("Pehle koi khali seat select karein!"); return; }
+            switchPage('register');
+        }
+
+        function saveUserRegistration(event) {
+            event.preventDefault();
+            if(isUserAlreadyLocked) { switchPage('study'); return; }
+
+            const payload = {
+                id: "ID-" + Date.now(),
+                name: document.getElementById('fullName').value,
+                father: document.getElementById('fatherName').value,
+                phone: currentTargetMobile,
+                address: document.getElementById('address').value,
+                selectedSeat: activeSelectedSeat
+            };
+
+            let db = JSON.parse(localStorage.getItem('shreeShyamLibraryDB')) || [];
+            db.push(payload);
+            localStorage.setItem('shreeShyamLibraryDB', JSON.stringify(db));
+
+            isUserAlreadyLocked = true;
+            alert(`Seat (${activeSelectedSeat}) register aur permanent lock ho chuki hai.`);
+            switchPage('welcome');
+        }
+
+        function syncUserPortalNotes() {
+            const container = document.getElementById('userPanelPdfContainer');
+            let pdfDb = JSON.parse(localStorage.getItem('adminPdfDB')) || [];
+            
+            if(pdfDb.length === 0) {
+                container.innerHTML = `<p style="grid-column:1/-1; font-weight:600; color:#64748b; text-align:center;">No study materials added yet.</p>`;
+                return;
+            }
+            
+            container.innerHTML = "";
+            pdfDb.forEach(pdf => {
+                container.innerHTML += `
+                    <div class="subject-card">
+                        <h3 style="color:#4f46e5; margin-bottom:5px;">${pdf.title}</h3>
+                        <p style="font-size:13px; color:#64748b; margin-bottom:10px;">Click niche read option par karke complete context padhein.</p>
+                        <button style="background:#4f46e5; border:none; color:white; padding:6px 12px; border-radius:6px; font-weight:600; cursor:pointer;" onclick="openNotesInsideWebsite('${pdf.id}')">Read Online</button>
+                    </div>
+                `;
+            });
+        }
+
+        function openNotesInsideWebsite(id) {
+            let pdfDb = JSON.parse(localStorage.getItem('adminPdfDB')) || [];
+            let file = pdfDb.find(f => f.id === id);
+            if(file) {
+                document.getElementById('websiteNotesViewer').style.display = 'block';
+                document.getElementById('viewerTitle').innerText = file.title;
+                document.getElementById('viewerContentArea').innerHTML = `<p style='white-space: pre-wrap;'>${file.content}</p>`;
+            }
+        }
+
+        function closeNotesViewer() { document.getElementById('websiteNotesViewer').style.display = 'none'; }
+        
+        // FIX: Logout completely clears states, inputs & restores dynamic fresh token configuration paths
+        function logout() {
+            document.getElementById('loginMobile').value = "";
+            document.getElementById('otpInput').value = "";
+            document.getElementById('otp-container').style.display = 'none';
+            document.getElementById('loginBtn').innerText = "Send OTP";
+            document.getElementById('main-nav').style.display = 'none';
+            
+            currentTargetMobile = "";
+            activeSelectedSeat = null;
+            isUserAlreadyLocked = false;
+            otpStageStatus = "GENERATE"; // Reset stage back to generate fresh code on next workflow
+            
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById('page-login').classList.add('active');
+            alert("Session cleared. Logged out successfully.");
+        }
+
+        window.onload = function() { initGlobalLibraryStorage(); }
+    </script>
+</body>
+</html>
